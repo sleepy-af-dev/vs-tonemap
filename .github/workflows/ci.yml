@@ -50,10 +50,26 @@ jobs:
           enable-cache: true
       - run: uv sync --locked --project reference
 
+      # The image pins its standalone LLVM at 20, but the Visual Studio 2026
+      # STL it ships rejects any compiler older than 22
+      # (actions/runner-images#15367), and every C++ file then fails to
+      # compile. The clang inside Visual Studio matches its own STL, so that
+      # directory goes first on PATH. Drop this step once the image carries a
+      # standalone LLVM the STL accepts.
+      - name: Put the Visual Studio clang first on PATH
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $llvm = Join-Path $vs "VC\Tools\Llvm\x64\bin"
+          if (-not (Test-Path "$llvm\clang++.exe")) {
+            throw "clang++ is not at $llvm; the runner image changed"
+          }
+          $llvm | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8
+
       # The compiler is named rather than left to CMake, which would find MSVC
       # first. MSVC is untested here, and a job that built with it would go
-      # green on a binary the project has never validated. The runner image
-      # carries a standalone LLVM and Ninja, so neither needs installing.
+      # green on a binary the project has never validated. Ninja ships with
+      # the image; the clang it names comes from the step above.
       - name: Configure
         run: >
           cmake -S . -B build -G Ninja

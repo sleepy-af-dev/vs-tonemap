@@ -37,6 +37,19 @@ jobs:
           enable-cache: true
       - run: uv sync --locked --project reference
 
+      # The same step CI uses: the image's standalone LLVM is too old for the
+      # Visual Studio 2026 STL it ships, so the clang inside Visual Studio
+      # goes first on PATH. The reasoning is in ci.yml.
+      - name: Put the Visual Studio clang first on PATH
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $llvm = Join-Path $vs "VC\Tools\Llvm\x64\bin"
+          if (-not (Test-Path "$llvm\clang++.exe")) {
+            throw "clang++ is not at $llvm; the runner image changed"
+          }
+          $llvm | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8
+
       # The configure CI uses. TONEMAP_FLOAT32_ICTCP is deliberately not
       # passed, so it keeps its OFF default and the ictcp kernel runs on double
       # lanes; test_the_shipped_build_uses_double_lanes asserts that against the
