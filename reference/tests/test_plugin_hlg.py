@@ -120,6 +120,9 @@ def test_an_untagged_clip_is_accepted(plugin):
         (dict(lb=-1.0), "lb"),
         (dict(lw=100.0, lb=200.0), "lb"),
         (dict(nominal_luminance=0.0), "nominal_luminance"),
+        (dict(nominal_luminance=1e308), "nominal_luminance"),
+        # A subnormal nominal makes the HLG reciprocal overflow to infinity.
+        (dict(nominal_luminance=5e-324), "nominal_luminance"),
     ],
 )
 def test_bad_arguments_fail_at_create_time(plugin, kwargs, fragment):

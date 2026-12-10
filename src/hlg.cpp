@@ -29,9 +29,8 @@ std::string makeHlgParams(double lw, double lb, double nominal, const char* lwNa
         return std::string(lbName) + " (" + describe(lb) + ") must be below " + lwName +
                " (" + describe(lw) + ")";
     }
-    if (!std::isfinite(nominal) || nominal <= 0.0) {
-        return "nominal_luminance must be a positive number of cd/m2";
-    }
+    bad = checkNominalLuminance(nominal);
+    if (!bad.empty()) return bad;
 
     HlgParams p{};
     p.gamma = hlgSystemGamma(lw);

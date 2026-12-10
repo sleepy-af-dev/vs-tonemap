@@ -322,6 +322,14 @@ def test_the_pre_r74_range_key_cannot_be_reached_from_here():
             dict(src_min=0.0, src_max=1000.0, nominal_luminance=float("inf")),
             "nominal_luminance",
         ),
+        (
+            dict(src_min=0.0, src_max=1000.0, nominal_luminance=1e308),
+            "nominal_luminance",
+        ),
+        (
+            dict(src_min=0.0, src_max=1000.0, nominal_luminance=5e-324),
+            "nominal_luminance",
+        ),
         (dict(src_min=0.0, src_max=1000.0, representation="oklab"), "representation"),
         # dst_max and dst_min need no source range to be checkable, so they
         # have to fail even when src_min and src_max are left to a property.

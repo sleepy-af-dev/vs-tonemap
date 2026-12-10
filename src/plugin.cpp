@@ -679,10 +679,7 @@ void VS_CC bt2390Create(const VSMap* in, VSMap* out, void*, VSCore* core,
     // fails at evaluation rather than on the first frame. Only the checks that
     // need a property-derived value wait, and resolveFrameParams repeats these
     // for free on the way past.
-    std::string bad;
-    if (!std::isfinite(d->nominal) || d->nominal <= 0.0) {
-        bad = "nominal_luminance must be a positive number of cd/m2";
-    }
+    std::string bad = tonemap::checkNominalLuminance(d->nominal);
     if (bad.empty()) bad = tonemap::checkTargetRange(d->dstMin, d->dstMax);
     if (bad.empty() && d->haveSrcMin) bad = tonemap::checkLuminance("src_min", d->srcMin);
     if (bad.empty() && d->haveSrcMax) bad = tonemap::checkLuminance("src_max", d->srcMax);

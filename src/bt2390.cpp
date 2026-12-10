@@ -62,6 +62,15 @@ std::string checkTargetRange(double dstMin, double dstMax) {
     return std::string();
 }
 
+std::string checkNominalLuminance(double value) {
+    if (!std::isfinite(value) || value < kMinNominal || value > kPqPeak) {
+        return std::string("nominal_luminance must be a number of cd/m2 from ") +
+               describe(kMinNominal) + " to " + describe(kPqPeak) + ", got " +
+               describe(value);
+    }
+    return std::string();
+}
+
 std::string makeEetf(double srcMin, double srcMax, double dstMin, double dstMax,
                      const char* minName, const char* maxName, Eetf* out) {
     // The domain check comes first: PQ clamps anything outside [0, 10000] to
