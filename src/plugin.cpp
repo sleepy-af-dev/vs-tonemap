@@ -625,11 +625,22 @@ void VS_CC gamutFreeFilter(void* instanceData, VSCore*, const VSAPI* vsapi) {
 // reference, not only the one this machine picks.
 void VS_CC infoCreate(const VSMap* in, VSMap* out, void*, VSCore*, const VSAPI* vsapi) {
     int err = 0;
-    const char* wanted = vsapi->mapGetData(in, "target", 0, &err);
-    if (err == 0 && !tonemap::simdForceTarget(wanted)) {
-        vsapi->mapSetError(out, ("Info: this build has no target named " +
-                                 std::string(wanted) + " that this machine can run")
-                                    .c_str());
+    const int64_t size = vsapi->mapGetDataSize(in, "target", 0, &err);
+    // mapGetData's NUL termination is not documented in the pinned headers,
+    // so the declared length is copied into a locally terminated string
+    // instead of trusting the core's buffer layout.
+    std::string wanted;
+    if (err == 0) {
+        const char* data = vsapi->mapGetData(in, "target", 0, &err);
+        if (err == 0 && data != nullptr && size >= 0) {
+            wanted.assign(data, static_cast<size_t>(size));
+        }
+    }
+    if (err == 0 && !tonemap::simdForceTarget(wanted.c_str())) {
+        vsapi->mapSetError(
+            out, ("Info: this build has no target named " + wanted +
+                  " that this machine can run")
+                     .c_str());
         return;
     }
 
