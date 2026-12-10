@@ -2,10 +2,11 @@ version: 2
 
 # Highway and SLEEF are not here. They are fetched by CMake FetchContent at
 # configure time, which no dependabot ecosystem reads, so bumping them means
-# editing the two GIT_TAG lines in CMakeLists.txt by hand, rebuilding, running
-# the suite against every SIMD target, and re-reading NOTICE if a licence
-# changed. The vendored VapourSynth headers under include/vapoursynth are
-# pinned by hand for the same reason.
+# editing the two GIT_TAG lines in CMakeLists.txt by hand — each holds the
+# commit SHA of the release tag named in its comment — then rebuilding,
+# running the suite against every SIMD target, and re-reading NOTICE if a
+# licence changed. The vendored VapourSynth headers under include/vapoursynth
+# are pinned by hand for the same reason.
 
 updates:
   # Python: the reference oracle, the test harness and the lint and type-check
