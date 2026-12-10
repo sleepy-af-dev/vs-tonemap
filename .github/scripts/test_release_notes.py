@@ -4,6 +4,7 @@ A release runs this extraction once, at tag time, when getting it wrong costs a
 version number. These cases run on every push instead.
 """
 
+import re
 from pathlib import Path
 
 import pytest
@@ -53,4 +54,8 @@ def test_the_real_changelog_has_notes_for_its_latest_release():
     text = (
         Path(__file__).parents[2].joinpath("CHANGELOG.md").read_text(encoding="utf-8")
     )
-    assert extract(text, "0.1.0").startswith("### Added")
+    # The latest release is the first versioned section, so this follows the
+    # file instead of a version typed here once and going stale.
+    match = re.search(r"^## \[(\d+\.\d+\.\d+)\]", text, re.MULTILINE)
+    assert match is not None, "CHANGELOG.md has no versioned section"
+    assert extract(text, match.group(1)).startswith("### Added")

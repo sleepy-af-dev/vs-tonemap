@@ -11,6 +11,15 @@ is what a bug report should quote.
 
 ## [Unreleased]
 
+### Changed
+
+- `nominal_luminance` is now bounded like every other luminance argument: it
+  must be a number of cd/m2 from 0.000001 to 10000. Scripts that passed a
+  value outside that range previously got a wrong-value frame — `BT2390`
+  clamped to the PQ peak, `HLG` scaled toward black or to infinity — and now
+  get a clear error at script evaluation. No value any real display needs is
+  affected.
+
 ## [0.2.0] - 2026-09-16
 
 ### Added

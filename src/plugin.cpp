@@ -192,16 +192,38 @@ const VSFrame* VS_CC getFrame(int n, int activationReason, void* instanceData, v
     const int width = vsapi->getFrameWidth(src, 0);
     const int height = vsapi->getFrameHeight(src, 0);
     VSFrame* dst = vsapi->newVideoFrame(&d->vi.format, width, height, src, core);
+    // The pinned header documents no failure mode for newVideoFrame, so this
+    // check is pure robustness: a clean filter error instead of a crash
+    // through getWritePtr should a core ever return null on allocation failure.
+    if (dst == nullptr) {
+        vsapi->setFilterError("BT2390: the core could not allocate the output frame",
+                              frameCtx);
+        vsapi->freeFrame(src);
+        return nullptr;
+    }
 
     const float* srcPlane[3];
     float* dstPlane[3];
     ptrdiff_t srcStride[3];
     ptrdiff_t dstStride[3];
     for (int p = 0; p < 3; ++p) {
+        // The divisions below are exact only on a whole multiple of the
+        // element size. The RGBS gate makes that so for a well-behaved core;
+        // a filter error beats a silently shifted image if it stops being.
+        const ptrdiff_t srcBytes = vsapi->getStride(src, p);
+        const ptrdiff_t dstBytes = vsapi->getStride(dst, p);
+        if (srcBytes % static_cast<ptrdiff_t>(sizeof(float)) != 0 ||
+            dstBytes % static_cast<ptrdiff_t>(sizeof(float)) != 0) {
+            vsapi->setFilterError(
+                "BT2390: a plane stride is not a multiple of 4 bytes", frameCtx);
+            vsapi->freeFrame(src);
+            vsapi->freeFrame(dst);
+            return nullptr;
+        }
         srcPlane[p] = reinterpret_cast<const float*>(vsapi->getReadPtr(src, p));
         dstPlane[p] = reinterpret_cast<float*>(vsapi->getWritePtr(dst, p));
-        srcStride[p] = vsapi->getStride(src, p) / static_cast<ptrdiff_t>(sizeof(float));
-        dstStride[p] = vsapi->getStride(dst, p) / static_cast<ptrdiff_t>(sizeof(float));
+        srcStride[p] = srcBytes / static_cast<ptrdiff_t>(sizeof(float));
+        dstStride[p] = dstBytes / static_cast<ptrdiff_t>(sizeof(float));
     }
     for (int y = 0; y < height; ++y) {
         const auto row = d->simd ? tonemap::toneMapRowSimd : tonemap::toneMapRow;
@@ -316,15 +338,36 @@ const VSFrame* VS_CC hlgGetFrame(int n, int activationReason, void* instanceData
     const int width = vsapi->getFrameWidth(src, 0);
     const int height = vsapi->getFrameHeight(src, 0);
     VSFrame* dst = vsapi->newVideoFrame(&d->vi.format, width, height, src, core);
+    // The pinned header documents no failure mode for newVideoFrame, so this
+    // check is pure robustness: a clean filter error instead of a crash
+    // through getWritePtr should a core ever return null on allocation failure.
+    if (dst == nullptr) {
+        vsapi->setFilterError("HLG: the core could not allocate the output frame",
+                              frameCtx);
+        vsapi->freeFrame(src);
+        return nullptr;
+    }
 
     for (int y = 0; y < height; ++y) {
         const float* srcPlane[3];
         float* dstPlane[3];
         for (int p = 0; p < 3; ++p) {
-            const ptrdiff_t srcStride =
-                vsapi->getStride(src, p) / static_cast<ptrdiff_t>(sizeof(float));
-            const ptrdiff_t dstStride =
-                vsapi->getStride(dst, p) / static_cast<ptrdiff_t>(sizeof(float));
+            // The divisions below are exact only on a whole multiple of the
+            // element size. The RGBS gate makes that so for a well-behaved
+            // core; a filter error beats a silently shifted image if it stops
+            // being.
+            const ptrdiff_t srcBytes = vsapi->getStride(src, p);
+            const ptrdiff_t dstBytes = vsapi->getStride(dst, p);
+            if (srcBytes % static_cast<ptrdiff_t>(sizeof(float)) != 0 ||
+                dstBytes % static_cast<ptrdiff_t>(sizeof(float)) != 0) {
+                vsapi->setFilterError(
+                    "HLG: a plane stride is not a multiple of 4 bytes", frameCtx);
+                vsapi->freeFrame(src);
+                vsapi->freeFrame(dst);
+                return nullptr;
+            }
+            const ptrdiff_t srcStride = srcBytes / static_cast<ptrdiff_t>(sizeof(float));
+            const ptrdiff_t dstStride = dstBytes / static_cast<ptrdiff_t>(sizeof(float));
             srcPlane[p] =
                 reinterpret_cast<const float*>(vsapi->getReadPtr(src, p)) + y * srcStride;
             dstPlane[p] =
@@ -509,15 +552,36 @@ const VSFrame* VS_CC gamutGetFrame(int n, int activationReason, void* instanceDa
     const int width = vsapi->getFrameWidth(src, 0);
     const int height = vsapi->getFrameHeight(src, 0);
     VSFrame* dst = vsapi->newVideoFrame(&d->vi.format, width, height, src, core);
+    // The pinned header documents no failure mode for newVideoFrame, so this
+    // check is pure robustness: a clean filter error instead of a crash
+    // through getWritePtr should a core ever return null on allocation failure.
+    if (dst == nullptr) {
+        vsapi->setFilterError(
+            "BT2407: the core could not allocate the output frame", frameCtx);
+        vsapi->freeFrame(src);
+        return nullptr;
+    }
 
     for (int y = 0; y < height; ++y) {
         const float* srcPlane[3];
         float* dstPlane[3];
         for (int p = 0; p < 3; ++p) {
-            const ptrdiff_t srcStride =
-                vsapi->getStride(src, p) / static_cast<ptrdiff_t>(sizeof(float));
-            const ptrdiff_t dstStride =
-                vsapi->getStride(dst, p) / static_cast<ptrdiff_t>(sizeof(float));
+            // The divisions below are exact only on a whole multiple of the
+            // element size. The RGBS gate makes that so for a well-behaved
+            // core; a filter error beats a silently shifted image if it stops
+            // being.
+            const ptrdiff_t srcBytes = vsapi->getStride(src, p);
+            const ptrdiff_t dstBytes = vsapi->getStride(dst, p);
+            if (srcBytes % static_cast<ptrdiff_t>(sizeof(float)) != 0 ||
+                dstBytes % static_cast<ptrdiff_t>(sizeof(float)) != 0) {
+                vsapi->setFilterError(
+                    "BT2407: a plane stride is not a multiple of 4 bytes", frameCtx);
+                vsapi->freeFrame(src);
+                vsapi->freeFrame(dst);
+                return nullptr;
+            }
+            const ptrdiff_t srcStride = srcBytes / static_cast<ptrdiff_t>(sizeof(float));
+            const ptrdiff_t dstStride = dstBytes / static_cast<ptrdiff_t>(sizeof(float));
             srcPlane[p] =
                 reinterpret_cast<const float*>(vsapi->getReadPtr(src, p)) + y * srcStride;
             dstPlane[p] =
@@ -561,11 +625,22 @@ void VS_CC gamutFreeFilter(void* instanceData, VSCore*, const VSAPI* vsapi) {
 // reference, not only the one this machine picks.
 void VS_CC infoCreate(const VSMap* in, VSMap* out, void*, VSCore*, const VSAPI* vsapi) {
     int err = 0;
-    const char* wanted = vsapi->mapGetData(in, "target", 0, &err);
-    if (err == 0 && !tonemap::simdForceTarget(wanted)) {
-        vsapi->mapSetError(out, ("Info: this build has no target named " +
-                                 std::string(wanted) + " that this machine can run")
-                                    .c_str());
+    const int64_t size = vsapi->mapGetDataSize(in, "target", 0, &err);
+    // mapGetData's NUL termination is not documented in the pinned headers,
+    // so the declared length is copied into a locally terminated string
+    // instead of trusting the core's buffer layout.
+    std::string wanted;
+    if (err == 0) {
+        const char* data = vsapi->mapGetData(in, "target", 0, &err);
+        if (err == 0 && data != nullptr && size >= 0) {
+            wanted.assign(data, static_cast<size_t>(size));
+        }
+    }
+    if (err == 0 && !tonemap::simdForceTarget(wanted.c_str())) {
+        vsapi->mapSetError(
+            out, ("Info: this build has no target named " + wanted +
+                  " that this machine can run")
+                     .c_str());
         return;
     }
 
@@ -679,10 +754,7 @@ void VS_CC bt2390Create(const VSMap* in, VSMap* out, void*, VSCore* core,
     // fails at evaluation rather than on the first frame. Only the checks that
     // need a property-derived value wait, and resolveFrameParams repeats these
     // for free on the way past.
-    std::string bad;
-    if (!std::isfinite(d->nominal) || d->nominal <= 0.0) {
-        bad = "nominal_luminance must be a positive number of cd/m2";
-    }
+    std::string bad = tonemap::checkNominalLuminance(d->nominal);
     if (bad.empty()) bad = tonemap::checkTargetRange(d->dstMin, d->dstMax);
     if (bad.empty() && d->haveSrcMin) bad = tonemap::checkLuminance("src_min", d->srcMin);
     if (bad.empty() && d->haveSrcMax) bad = tonemap::checkLuminance("src_max", d->srcMax);

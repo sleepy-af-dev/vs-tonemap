@@ -55,7 +55,10 @@ set(HWY_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
 set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(highway
   GIT_REPOSITORY https://github.com/google/highway.git
-  GIT_TAG 1.4.0
+  # The commit the 1.4.0 tag named on 2026-12-09. A tag name can be moved on
+  # the remote; the SHA is what binds the fetched source to what was reviewed
+  # here. Bumping follows the manual process noted in .github/dependabot.yml.
+  GIT_TAG 2607d3b5b0113992fe84d3848859eae13b3b52c1  # tag 1.4.0
   GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(highway)
 
@@ -71,7 +74,8 @@ set(SLEEF_BUILD_QUAD OFF CACHE BOOL "" FORCE)
 set(SLEEF_BUILD_SCALAR_LIB OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(sleef
   GIT_REPOSITORY https://github.com/shibatch/sleef.git
-  GIT_TAG 3.9.0
+  # The commit the 3.9.0 tag named on 2026-12-09; see the note on highway.
+  GIT_TAG 906ca7512ee483296780a81a21b9ca715d40dfe1  # tag 3.9.0
   GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(sleef)
 

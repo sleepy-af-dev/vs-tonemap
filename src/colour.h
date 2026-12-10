@@ -37,6 +37,13 @@ inline constexpr double kC2 = 2413.0 / 4096.0 * 32.0;
 inline constexpr double kC3 = 2392.0 / 4096.0 * 32.0;
 inline constexpr double kPqPeak = 10000.0;  // cd/m2 at a PQ code of 1
 
+// The smallest nominal_luminance the filters accept. The HLG path divides by
+// it, so a subnormal reciprocal overflows to infinity there, and a merely
+// tiny one overflows the float32 output for legitimate signals. A millionth
+// of a cd/m2 sits a hundred times below the darkest display black in this
+// project's own metadata (0.0001 cd/m2), so no real script is near it.
+inline constexpr double kMinNominal = 1e-6;
+
 // Absolute luminance in cd/m2 to a PQ code. The input is clamped to
 // [0, 10000] because that is the whole domain PQ defines, so negative linear
 // light from resampling ringing or sub-black codes reads as black.
@@ -248,6 +255,7 @@ std::string makeEetf(double srcMin, double srcMax, double dstMin, double dstMax,
 // and fail the script at evaluation rather than at the first frame.
 std::string checkLuminance(const char* name, double value);
 std::string checkTargetRange(double dstMin, double dstMax);
+std::string checkNominalLuminance(double value);
 
 // min(v1/v2, v2/v1), taken as 1 when either value is zero.
 template <typename T>
