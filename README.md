@@ -1,5 +1,10 @@
 # vs-tonemap
 
+> [!WARNING]
+> **Deprecated.** vs-tonemap is no longer maintained. There will be no further
+> releases or fixes, and the repository is archived. The 0.2.0 release remains
+> available for now, but new projects should not depend on it.
+
 A CPU-only VapourSynth plugin that converts PQ or HLG HDR to SDR. Three
 filters:
 

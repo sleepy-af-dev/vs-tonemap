@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-The plugin is pre-release, so `main` is the only supported code and fixes land
-there. Once releases begin, the latest release only.
+None. vs-tonemap is deprecated and no longer maintained, so no version
+receives security fixes, including the latest release.
 
 ## Reporting a vulnerability
 

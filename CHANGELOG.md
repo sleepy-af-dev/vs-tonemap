@@ -20,6 +20,12 @@ is what a bug report should quote.
   get a clear error at script evaluation. No value any real display needs is
   affected.
 
+### Deprecated
+
+- vs-tonemap is no longer maintained, and the repository is archived. There
+  will be no further releases, so the change above never ships in one. The
+  0.2.0 release remains available for now, but receives no fixes.
+
 ## [0.2.0] - 2026-09-16
 
 ### Added
